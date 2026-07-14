@@ -7,7 +7,7 @@ const userSchema= new mongoose.Schema({
   analysisCount:{type:Number,default:0},
   lastAnalysisDate:{type:String,default:null},
   refreshToken:{type:String,default:""}
-})
+},{timestamps:true})
 
 const User=mongoose.model('User',userSchema);
 module.exports= User;
