@@ -51,11 +51,14 @@ const handleSubmit = async (e: React.FormEvent) => {
 
             if (result.success) {
 
-                toast.success(
-                    "Registration Successful"
-                );
+            
+            toast.success("Registration Successful");
 
-                navigate("/login");
+            setIsLoginState(true);
+
+            setName("");
+            setEmail("");
+            setPassword("");
 
             } else {
 
@@ -81,7 +84,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                 <div className="text-center mb-8">
                     <Link to="/" className="flex items-center justify-center gap-2 group mb-10">
                         <ChartNoAxesColumnIcon />
-                        <span className="text-xl tracking-tight text-foreground">Rank Pilot</span>
+                        <span className="text-xl tracking-tight text-foreground">SEOInsight AI</span>
                     </Link>
                 </div>
 
@@ -90,7 +93,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                     <form onSubmit={handleSubmit} className="space-y-5">
                         <div className="text-center py-5">
                             <h1 className="text-2xl text-foreground">Welcome back</h1>
-                            <p className="text-muted-foreground text-sm mt-1">{isLoginState ? "Sign in to your" : "Create an"} Rank Pilot account</p>
+                            <p className="text-muted-foreground text-sm mt-1">{isLoginState ? "Sign in to your" : "Create an"} SEOInsight AI account</p>
                         </div>
 
                         {!isLoginState && (

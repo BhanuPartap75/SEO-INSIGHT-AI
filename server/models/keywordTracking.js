@@ -1,6 +1,5 @@
+
 const mongoose=require("mongoose")
-
-
 const rankEntrySchema=new mongoose.Schema({
   date:{type:Date,required:true},
   position:{type:Number,default:null},
@@ -35,5 +34,7 @@ const keywordTrackingSchema= new mongoose.Schema({
 
 keywordTrackingSchema.index({userId:1,keyword:1,domain:1},{unique:true})
 
-const KeywordTracking=mongoose.model("KeywordTracking",keywordTrackingSchema);
-module.exports=KeywordTracking
+// const KeywordTracking=mongoose.model("KeywordTracking",keywordTrackingSchema);
+
+module.exports =mongoose.models.KeywordTracking ||mongoose.model("KeywordTracking", keywordTrackingSchema);
+// module.exports=KeywordTracking
