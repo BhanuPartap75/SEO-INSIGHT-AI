@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { SearchIcon, GlobeIcon, FileSearchIcon, BrainIcon, CheckCircleIcon, AlertCircle, Loader2, ArrowRightIcon } from "lucide-react";
-
+import useAxiosPrivate from "../hooks/useAxiosPrivate";
 const STEPS = [
     { icon: <GlobeIcon size={22} />, label: "Connecting to browser", desc: "Creating cloud browser session..." },
     { icon: <FileSearchIcon size={22} />, label: "Scanning website", desc: "Extracting meta tags, links, images..." },
@@ -12,6 +12,7 @@ const STEPS = [
 ];
 
 export default function Analyze() {
+    const api=useAxiosPrivate();
     const [url, setUrl] = useState("");
     const [analyzing, setAnalyzing] = useState(false);
     const [currentStep, setCurrentStep] = useState(0);
@@ -28,14 +29,54 @@ export default function Analyze() {
         setError("");
         setAnalyzing(true);
         setCurrentStep(0);
+      try{
+        setCurrentStep(0);
+        const res=await api.post('/api/analysis/analyze',{
+            url:targetUrl.startsWith("http")?targetUrl:`https://${targetUrl}`
+        })
+        if(!res.data.success){
+           throw new Error(res.data.message);
+        }
+        const id=res.data.analysisId;
 
-        setTimeout(() => setCurrentStep(1), 1000);
-        setTimeout(() => setCurrentStep(2), 3000);
-        setTimeout(() => setCurrentStep(3), 6000);
-        setTimeout(() => {
-            setAnalyzing(false);
-            navigate(`/report/id123`);
-        }, 8000);
+        setCurrentStep(1);
+
+        let attempts=0;
+        const maxAttempts=60;
+
+        pollRef.current=setInterval(async()=>{
+            attempts++;
+            if(attempts>maxAttempts){
+                if(pollRef.current)clearInterval(pollRef.current);
+                setError("Analysis is taking longer than expected check your history later ");
+                setAnalyzing(false);
+                return
+                
+            }
+            try{
+              const check=await api.get(`/api/analysis/${id}`);
+              const analysis=check.data.analysis;
+              if(analysis.status==='completed'){
+                if(pollRef.current)clearInterval(pollRef.current);
+                setCurrentStep(3)
+                setTimeout(()=>navigate(`/report/${id}`),1000)
+              }else if(analysis.status==='failed'){
+                 if(pollRef.current)clearInterval(pollRef.current);
+                 setError("Analysis failed. The AI model might be down.")
+                 setAnalyzing(false)
+              }else{
+                if(attempts>5) setCurrentStep(2)
+
+              }
+            }catch{
+              //ignore errors
+            }
+        },2000)
+      }catch(err:any){
+         setError(err.response?.data?.message||err.message||"Failed to start analysis");
+         setAnalyzing(false);
+      }
+      
     };
 
     const handleSubmit = (e: React.SubmitEvent) => {
